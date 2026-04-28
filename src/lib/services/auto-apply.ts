@@ -559,8 +559,9 @@ export async function autoApply(
         if (fileInput) {
           const fs = await import("fs");
           const os = await import("os");
-          const path = await import("path");
-          const tempPath = path.join(os.tmpdir(), `autopply-resume-${Date.now()}.pdf`);
+          const tempDir = os.tmpdir();
+          const separator = tempDir.includes("\\") ? "\\" : "/";
+          const tempPath = `${tempDir}${separator}autopply-resume-${Date.now()}.pdf`;
           fs.writeFileSync(tempPath, resumeBuffer);
           await fileInput.uploadFile(tempPath);
           logs.push("Uploaded resume file");
