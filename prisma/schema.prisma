@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Resume {
+  id           String   @id @default(cuid())
+  name         String // e.g. "Backend Resume", "Frontend Resume"
+  fileName     String
+  fileType     String // "pdf" | "docx"
+  fileData     Bytes
+  rawText      String?  @db.Text
+  skills       String?  @db.Text // JSON array
+  experience   String?  @db.Text // JSON object
+  roleType     String? // "backend" | "frontend" | "fullstack" | "ai" | "devops" | "data"
+  technologies String?  @db.Text // JSON array
+  parsedAt     DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  applications Application[]
+}
+
+model Job {
+  id            String    @id @default(cuid())
+  title         String
+  company       String
+  location      String?
+  salary        String?
+  source        String // "linkedin" | "indeed" | "naukri" | "wellfound" | "greenhouse" | "lever" | "career"
+  description   String?   @db.Text
+  applyLink     String?
+  postedDate    DateTime?
+  matchScore    Int? // 0-100
+  matchAnalysis String?   @db.Text // JSON: { score, missingSkills[], whyMatches, bestResumeId }
+  status        String    @default("new") // "new" | "saved" | "applied"
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  applications Application[]
+}
+
+model Application {
+  id               String   @id @default(cuid())
+  jobId            String
+  job              Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  resumeId         String?
+  resume           Resume?  @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  company          String
+  role             String
+  source           String
+  appliedDate      DateTime @default(now())
+  score            Int?
+  status           String   @default("Applied") // Saved|Applied|Viewed|Interview|Rejected|Ghosted|Offer|Accepted
+  notes            String?  @db.Text
+  jobLink          String?
+  salary           String?
+  recruiterReply   String?  @db.Text
+  interviewUpdates String?  @db.Text
+  offerUpdates     String?  @db.Text
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  timeline ApplicationTimeline[]
+}
+
+model ApplicationTimeline {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  status        String
+  note          String?     @db.Text
+  createdAt     DateTime    @default(now())
+}
+
+model Settings {
+  id                  String   @id @default("default")
+  name                String?
+  email               String?
+  phone               String?
+  linkedinUrl         String?
+  githubUrl           String?
+  portfolioUrl        String?
+  yearsOfExperience   Int?
+  expectedSalary      String?
+  preferredLocations  String?  @db.Text // JSON array
+  noticePeriod        String?
+  coverLetterTemplate String?  @db.Text
+  whyCompanyAnswer    String?  @db.Text
+  strengthsAnswer     String?  @db.Text
+  perplexityApiKey    String?
+  updatedAt           DateTime @updatedAt
+}
